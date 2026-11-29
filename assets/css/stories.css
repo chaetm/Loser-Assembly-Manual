@@ -1,0 +1,169 @@
+/* =========================================================
+   조립된 이야기들 — 갤러리 & 상세
+   ========================================================= */
+
+body { overflow-x: clip; }
+[hidden] { display: none !important; }
+
+a { color: inherit; }
+
+/* ---------- 갤러리 ---------- */
+
+.gallery { padding: 24px var(--pad) 80px; }
+
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(180px, 28vw), 1fr));
+  gap: clamp(16px, 3vw, 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  display: block;
+  aspect-ratio: 1;
+  transition: opacity .25s ease;
+}
+.thumb svg { display: block; width: 100%; height: 100%; }
+
+/* 하나에 올리면 나머지는 흐려짐 */
+.gallery__grid:has(.thumb:hover) .thumb:not(:hover) { opacity: .25; }
+
+.thumb:focus-visible { outline: 3px solid var(--c-ink); outline-offset: 4px; }
+
+/* ---------- 상세 ---------- */
+
+/* 좌우 밀기는 이야기 넘기기에 사용, 위아래 스크롤은 그대로 */
+.detail { padding: 8px var(--pad) 32px; touch-action: pan-y pinch-zoom; min-height: calc(100svh - 80px); }
+.detail__shape { cursor: var(--cur-pointer); user-select: none; }
+html { overscroll-behavior-x: none; }
+
+.detail__nav {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+}
+.detail__nav a { text-decoration: none; padding: 6px 0; }
+.detail__nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.detail__pager { display: flex; gap: 20px; }
+
+.detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "title shape"
+    "text  shape";
+  column-gap: clamp(32px, 5vw, 96px);
+  align-items: start;
+  margin-top: 32px;
+}
+
+/* 이전/다음 슬라이드: 글이 화면 왼쪽 끝까지 밀려나가도록 여백까지 넓힘 */
+.slot {
+  position: relative;
+  overflow: hidden;
+  margin-left: calc(var(--pad) * -1);
+  padding-left: var(--pad);
+}
+.slot--title { grid-area: title; }
+.slot--text  { grid-area: text; }
+.slot > .is-leaving {
+  position: absolute;
+  top: 0;
+  left: var(--pad);
+  right: 0;
+  pointer-events: none;
+}
+
+.detail__title {
+  --title-size: clamp(32px, 5vw, 72px);
+  margin: 0 0 40px;
+  font-size: var(--title-size);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.detail__title:focus { outline: none; }
+
+.detail__text {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 28px 20px;
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+}
+.detail__text dt { font-weight: 700; }
+.detail__text dd {
+  margin: 0;
+  font-weight: 500;
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+/* 제목 글자의 윗선에 맞춰 살짝 내림 */
+.detail__shape {
+  grid-area: shape;
+  margin: calc(clamp(32px, 5vw, 72px) * .14) 0 0;
+}
+/* 남은 화면 높이 안에 전체가 들어오게 (--ar: 조립판 가로÷세로) */
+.shape {
+  container-type: inline-size;
+  --h: max(280px, calc(100vh - var(--shape-top, 200px) - 76px));
+  --h: max(280px, calc(100svh - var(--shape-top, 200px) - 76px));
+  position: relative;
+  width: min(100%, calc(var(--h) * var(--ar, 1)));
+  aspect-ratio: var(--ar, 1);
+  margin-left: auto;
+}
+.shape__piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  cursor: var(--cur-pointer);
+  transition: opacity .25s ease;
+}
+.shape.has-focus .shape__piece:not(.is-on) { opacity: .15; }
+.shape__piece .block-label {
+  white-space: pre;
+  transition: opacity .25s ease;
+}
+.shape.is-morphing .block-label { opacity: 0; transition-duration: .15s; }
+
+/* 색상 = 분류 안내 */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px 16px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend li::before { content: ""; width: 14px; height: 14px; background: var(--c); }
+
+/* ---------- 반응형 ---------- */
+
+@media (max-width: 860px) {
+  .detail__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "title" "shape" "text";
+  }
+  .detail__shape { margin: 0 0 40px; }
+  .shape { --h: 60svh; margin: 0 auto; }
+  .legend { justify-content: center; }
+}
+
+@media (max-width: 480px) {
+  .detail__text { grid-template-columns: 1fr; gap: 6px; }
+  .detail__text dd { margin-bottom: 22px; }
+}

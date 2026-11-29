@@ -1,0 +1,138 @@
+/* =========================================================
+   프로젝트 소개
+   ========================================================= */
+
+html { height: auto; }
+body { height: auto; overflow-x: clip; }
+
+/* ---------- 제목 ---------- */
+
+.about { padding: 0 var(--pad) clamp(64px, 8vw, 140px); }
+
+.about__head {
+  margin: clamp(56px, 9vw, 180px) 0 clamp(48px, 5.4vw, 110px);
+  text-align: center;
+  font-weight: 400;
+}
+.headline {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  fill: var(--c-ink);
+}
+.headline path { transition: transform .45s var(--ease-assemble), opacity .3s ease; }
+
+/* ---------- 본문 + 조형 ---------- */
+
+.about__body {
+  display: grid;
+  /* 본문은 한 줄이 약 28자 폭: 읽기 편하고, 높이를 맞추는 조립판도 충분히 커짐 */
+  grid-template-columns: minmax(0, calc(var(--fs-body) * 28)) minmax(0, 1fr);
+  gap: clamp(32px, 6vw, 120px);
+  align-items: start;
+}
+
+.about__text {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  word-break: keep-all;
+}
+.about__text p { margin: 0 0 1.75em; }
+.about__text p:last-child { margin-bottom: 0; }
+
+/* ---------- 조립판 ---------- */
+
+.play {
+  width: 100%;
+  max-width: 480px;
+  justify-self: center;
+}
+
+/* 368 × 644 = 기본 조형의 크기 */
+.play__board {
+  container-type: inline-size;
+  position: relative;
+  width: 60%;                    /* 실제 폭은 about.js 가 본문 높이에 맞춰 정함 */
+  max-width: 100%;
+  aspect-ratio: 368 / 644;
+  margin: 0 auto;
+}
+
+/* 버튼은 위치만 담당하고, 보이는 면(.face)은 scale로 크기를 바꿈
+   → 크기 애니메이션 중에 레이아웃·글자 계산이 없음 */
+.piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  will-change: translate, transform;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: var(--cur-pointer);
+  touch-action: none;
+  user-select: none;
+  transition:
+    translate .45s var(--ease-assemble), transform .45s var(--ease-assemble),
+    opacity .25s ease;
+}
+.piece .face { transition: scale .35s var(--ease-assemble); }
+.piece.is-dragging {
+  cursor: var(--cur-pointer);
+  transition-duration: .14s, .14s, .25s;
+}
+.piece:focus-visible { outline: none; }
+/* 포커스 테두리는 scale의 영향을 받지 않도록 따로 그림 */
+.piece:focus-visible::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--s) / 368 * 100cqw);
+  height: calc(var(--s) / 368 * 100cqw);
+  outline: 3px solid var(--c-ink);
+  outline-offset: 3px;
+  pointer-events: none;
+  transition: width .35s var(--ease-assemble), height .35s var(--ease-assemble);
+}
+
+.piece .block-label {
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+.piece.is-on .block-label { opacity: 1; }
+.play__board.has-focus .piece:not(.is-on) { opacity: .15; }
+
+.play__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 24px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.play__bar button {
+  flex: none;
+  font: inherit;
+  color: var(--c-paper);
+  background: var(--c-ink);
+  line-height: 1.2;
+  border: 1px solid var(--c-ink);
+  padding: 2px 4px;   /* 키워드 블록처럼 좁은 여백 */
+  cursor: var(--cur-pointer);
+}
+
+/* ---------- 반응형 ---------- */
+
+@media (max-width: 860px) {
+  .about__body { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+  .play { max-width: 340px; }
+  .play__board { width: 80%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .headline path, .piece, .piece .face, .piece::after, .term { transition: none !important; }
+}

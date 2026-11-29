@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>조립된 이야기들 — 폐급 조립 설명서</title>
+  <meta name="description" content="해체하고 다시 조립한 이야기들의 아카이브.">
+  <link rel="icon" href="assets/img/logo-title.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/stories.css">
+</head>
+<body>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/transition.js"></script>
+  <header class="site-head">
+    <a class="site-head__logo" href="index.html">
+      <img src="assets/img/logo-title.svg" width="140" height="30" alt="폐급 조립 설명서 홈">
+    </a>
+    <nav aria-label="메인 메뉴">
+      <ul>
+        <li><a href="about.html">프로젝트 소개</a></li>
+        <li><a href="manual.html">조립 설명서</a></li>
+        <li><a href="stories.html" aria-current="page">조립된 이야기들</a></li>
+        <li><a href="disassemble.html">다시 해체하기</a></li>
+      </ul>
+    </nav>
+  </header>
+  <script src="assets/js/nav.js"></script>
+
+  <!-- 갤러리 -->
+  <main class="gallery" id="gallery">
+    <h1 class="sr-only">조립된 이야기들</h1>
+    <ul class="gallery__grid" id="grid"></ul>
+  </main>
+
+  <!-- 상세 -->
+  <article class="detail" id="detail" hidden>
+    <nav class="detail__nav" aria-label="이야기 이동">
+      <a href="#">← 목록</a>
+      <span class="detail__pager">
+        <a id="prev" href="#">이전</a>
+        <a id="next" href="#">다음</a>
+      </span>
+    </nav>
+    <div class="detail__body">
+      <!-- slot: 글만 옆으로 밀려나며 교체되는 영역 -->
+      <div class="slot slot--title"><h1 class="detail__title" id="title" tabindex="-1"></h1></div>
+      <div class="slot slot--text"><dl class="detail__text" id="text"></dl></div>
+      <figure class="detail__shape">
+        <div class="shape" id="shape" role="img"></div>
+        <figcaption>
+          <ul class="legend" aria-label="색상별 분류">
+            <li style="--c: var(--c-ink)">상황/맥락</li>
+            <li style="--c: var(--c-blue)">행동/대응</li>
+            <li style="--c: var(--c-yellow)">타인의 반응</li>
+            <li style="--c: var(--c-green)">결과/영향</li>
+            <li style="--c: var(--c-magenta)">감정</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+  </article>
+
+  <script src="assets/js/stories-data.js"></script>
+  <script src="assets/js/labels.js"></script>
+  <script src="assets/js/stories.js"></script>
+</body>
+</html>

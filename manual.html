@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>조립 설명서 — 폐급 조립 설명서</title>
+  <meta name="description" content="하나의 폐급짓이 여섯 단계를 거쳐 고유한 조형물이 되는 과정.">
+  <link rel="icon" href="assets/img/logo-title.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/manual.css">
+</head>
+<body>
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/transition.js"></script>
+
+  <header class="site-head">
+    <a class="site-head__logo" href="index.html">
+      <img src="assets/img/logo-title.svg" width="140" height="30" alt="폐급 조립 설명서 홈">
+    </a>
+    <nav aria-label="메인 메뉴">
+      <ul>
+        <li><a href="about.html">프로젝트 소개</a></li>
+        <li><a href="manual.html" aria-current="page">조립 설명서</a></li>
+        <li><a href="stories.html">조립된 이야기들</a></li>
+        <li><a href="disassemble.html">다시 해체하기</a></li>
+      </ul>
+    </nav>
+  </header>
+  <script src="assets/js/nav.js"></script>
+
+  <main class="manual">
+    <h1 class="manual__title"><img src="assets/img/manual-title.svg" width="773" height="250" alt="조립 설명서"></h1>
+
+    <!-- 진행 바: 제목 아래에 두고, 스크롤하면 위에 붙어 따라옴 -->
+    <div class="progress">
+      <div class="progress__track" aria-hidden="true"><i id="bar"></i></div>
+      <ol class="progress__steps" id="progress">
+        <li><button type="button">기록</button></li>
+        <li><button type="button">해체</button></li>
+        <li><button type="button">색상</button></li>
+        <li><button type="button">크기</button></li>
+        <li><button type="button">위치</button></li>
+        <li><button type="button">조립</button></li>
+      </ol>
+    </div>
+
+    <div class="steps">
+
+      <section class="step">
+        <div class="step__body">
+          <h2>이야기 기록하기</h2>
+          <p>모든 이야기를 중요사건기법(CIT)의 같은 네 항목으로 기록합니다.</p>
+          <ul class="rules">
+            <li>항목을 더하거나 빼지 않습니다.</li>
+            <li>항목마다 3문장 이내로 씁니다.</li>
+            <li>글자 수에 맞추려고 사실과 해석을 줄이거나 늘리지 않습니다.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="step">
+        <h2>이야기 해체하기</h2>
+        <p>이 일을 폐급짓이라고 판단하게 만든 요소를 키워드로 꺼냅니다. 키워드 하나가 정사각형 모듈 하나가 됩니다.</p>
+        <p class="hint">문장이나 키워드에 커서를 올려 연결을 확인하세요.</p>
+        <button type="button" class="action" id="replay">다시 해체하기</button>
+      </section>
+
+      <section class="step">
+        <h2>색상 부여하기</h2>
+        <p>키워드의 성격에 따라 다섯 가지 색을 입힙니다.</p>
+        <dl class="legend">
+          <div style="--c: var(--c-ink)"><dt>상황/맥락</dt><dd>배경, 조건, 환경</dd></div>
+          <div style="--c: var(--c-blue)"><dt>행동/대응</dt><dd>내가 한 행동과 판단</dd></div>
+          <div style="--c: var(--c-yellow)"><dt>타인의 반응</dt><dd>주변의 반응과 평가</dd></div>
+          <div style="--c: var(--c-green)"><dt>결과/영향</dt><dd>일어난 결과와 영향</dd></div>
+          <div style="--c: var(--c-magenta)"><dt>감정</dt><dd>내가 느낀 마음</dd></div>
+        </dl>
+      </section>
+
+      <section class="step">
+        <h2>크기 부여하기</h2>
+        <p>‘나는 폐급이다’라는 판단에 영향을 많이 준 요소일수록 커집니다.</p>
+        <table class="sizes">
+          <thead><tr><th scope="col">단계</th><th scope="col">한 변</th><th scope="col">면적</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>46px</td><td>2,116px²</td></tr>
+            <tr><td>2</td><td>92px</td><td>8,464px²</td></tr>
+            <tr><td>3</td><td>138px</td><td>19,044px²</td></tr>
+            <tr><td>4</td><td>184px</td><td>33,856px²</td></tr>
+            <tr><td>5</td><td>276px</td><td>76,176px²</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="step">
+        <h2>위치 부여하기</h2>
+        <p>그 요소를 어떻게 경험하고 기억하는지에 따라 자리를 정합니다.<br>크기가 영향의 정도라면, 위치는 기억하는 방식입니다.</p>
+        <dl class="axes-info">
+          <dt>가로축</dt><dd>왼쪽은 익숙한 것,<br>오른쪽은 낯선 것</dd>
+          <dt>세로축</dt><dd>아래는 당시에 중요했던 것,<br>위는 지금 중요한 것</dd>
+        </dl>
+      </section>
+
+      <section class="step">
+        <h2>이야기 조립하기</h2>
+        <p>흩어졌던 요소가 하나의 형태가 됩니다. 사건의 모습이 아니라, 내가 그 일을 겪고 기억하고 평가하는 방식의 모습입니다.<br>사건마다 요소와 관계가 달라 형태도 모두 다릅니다.</p>
+        <p class="step__actions">
+          <a class="action" href="stories.html">조립된 이야기들 보러 가기</a>
+          <button type="button" class="action action--line" id="restart">처음부터 보기</button>
+        </p>
+      </section>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="canvas" id="canvas" data-step="1">
+        <div class="record" id="record"></div>
+        <div class="axes" id="axes" aria-hidden="true">
+          <i class="axes__y"></i><i class="axes__x"></i>
+          <span class="axes__now">현재 중요</span><span class="axes__then">당시 중요</span>
+          <span class="axes__near">익숙한 것</span><span class="axes__far">낯선 것</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 데스크탑: 화면은 고정되고, 이 빈 칸들을 스크롤한 만큼 단계가 바뀜 -->
+  <div class="manual__scroll" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+  <script src="assets/js/labels.js"></script>
+  <script src="assets/js/stories-data.js"></script>
+  <script src="assets/js/manual.js"></script>
+</body>
+</html>
