@@ -24,6 +24,8 @@
   const MAX = 276;                    // 가장 큰 블록의 한 변
   const INSET = 6;                    // 같은 색끼리 붙어도 조각이 보이도록 남기는 틈
   const T_SIZE = 350, T_MOVE = 520;   // 메인과 같은 시간
+  // 블록을 이보다 작게 줄이지 않음. 이야기가 많아 한 화면에 안 들어가면 분석 화면 안에서 스크롤
+  const minScale = () => (window.innerWidth <= 860 ? 0.14 : 0.22);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const $ = (id) => document.getElementById(id);
@@ -41,7 +43,7 @@
     if (pair === "으로/로") return word + (jong && jong !== 8 ? "으로" : "로");
     return word + (jong ? withBatchim : without);
   }
-  const cat = (c, pair) => `<b>‘${NAMES[c]}’</b>${pair ? josa(NAMES[c], pair).slice(NAMES[c].length) : ""}`;
+  const cat = (c, pair) => `<b>${NAMES[c]}</b>${pair ? josa(NAMES[c], pair).slice(NAMES[c].length) : ""}`;
   const pct = (v) => `${Math.round(v * 100)}%`;
   const num = (v) => Math.round(v).toLocaleString("ko-KR");
 
@@ -118,8 +120,14 @@
       const k = Math.min(W / uw, (H - r * CAP) / uh);
       if (!best || k > best.k) best = { c, r, k, uw, uh };
     }
+    if (best.k < minScale()) {
+      const k = minScale();
+      const c = Math.max(1, Math.min(n, Math.floor((W / k + GAP) / (CW + GAP)))), r = Math.ceil(n / c);
+      best = { c, r, k, uw: c * CW + (c - 1) * GAP, uh: r * CH + (r - 1) * GAP };
+    }
     const { c, r, k, uw, uh } = best;
-    const ox = (W - uw * k) / 2, oy = (H - (uh * k + r * CAP)) / 2;
+    const height = uh * k + r * CAP;
+    const ox = Math.max(0, (W - uw * k) / 2), oy = Math.max(0, (H - height) / 2);
     const cell = new Map(), g = [];
     stories.forEach((st, i) => {
       const col = i % c, row = Math.floor(i / c);
@@ -135,7 +143,7 @@
       const o = cell.get(p.story);
       return { x: o.x + (p.x - p.story.box.x) * k, y: o.y + (p.y - p.story.box.y) * k, s: p.s * k };
     });
-    return { items, guides: g };
+    return { items, guides: g, w: uw * k, h: height };
   }
 
   // 2. 색상: 실제 크기 그대로, 분류별로 같은 폭(276)의 기둥에 빈틈없이 쌓음 → 기둥 높이 = 면적
@@ -158,8 +166,8 @@
       height[c] = Math.max(...sky);
     }
     const uw = cats.length * MAX + (cats.length - 1) * GAP, uh = Math.max(...Object.values(height)) * U;
-    const k = Math.min(W / uw, (H - CAP) / uh);
-    const ox = (W - uw * k) / 2, base = (H - CAP - uh * k) / 2 + uh * k;
+    const k = Math.max(minScale(), Math.min(W / uw, (H - CAP) / uh));
+    const ox = Math.max(0, (W - uw * k) / 2), base = Math.max(0, (H - CAP - uh * k) / 2) + uh * k;
     const g = cats.flatMap((c, ci) => {
       const x = ox + (ci * (MAX + GAP) + MAX / 2) * k;
       return [
@@ -171,7 +179,8 @@
       const { gx, gy, n } = spot.get(p), ci = cats.indexOf(p.cat);
       return inset(ox + (ci * (MAX + GAP) + gx * U) * k, base - (gy + n) * U * k, p.s, k);
     });
-    return { items, guides: g };
+    // 기둥은 바닥이 기준이므로 넘치면 아래쪽부터 보여줌
+    return { items, guides: g, w: uw * k, h: uh * k + CAP, fromBottom: true };
   }
 
   // 3. 크기: 분류별 한 줄, 큰 것부터 아랫선 맞춤 (조립 설명서 4단계와 같은 방식)
@@ -180,9 +189,9 @@
     const rows = cats.map((c) => pieces.filter((p) => p.cat === c).sort((a, b) => b.s - a.s));
     const rowW = rows.map((r) => r.reduce((v, p) => v + p.s, 0)), rowH = rows.map((r) => r[0].s);
     const uw = Math.max(...rowW), uh = rowH.reduce((a, b) => a + b, 0) + (rows.length - 1) * GAP;
-    const k = Math.min((W - RIGHT) / uw, H / uh);
-    const ox = (W - (uw * k + RIGHT)) / 2;
-    let y = (H - uh * k) / 2;
+    const k = Math.max(minScale(), Math.min((W - RIGHT) / uw, H / uh));
+    const ox = Math.max(0, (W - (uw * k + RIGHT)) / 2);
+    let y = Math.max(0, (H - uh * k) / 2);
     const spot = new Map(), g = [];
     rows.forEach((r, ri) => {
       const base = y + rowH[ri] * k;
@@ -191,7 +200,7 @@
       g.push({ type: "text", x: x + 12, y: base, align: "b", text: `평균 ${Math.round(stat[cats[ri]].avg)}px` });
       y = base + GAP * k;
     });
-    return { items: pieces.map((p) => spot.get(p)), guides: g };
+    return { items: pieces.map((p) => spot.get(p)), guides: g, w: uw * k + RIGHT, h: uh * k };
   }
 
   // 4. 위치: 모든 이야기를 한 좌표판에 겹쳐 놓음 (크기는 줄여서) + 분류별 평균 위치
@@ -239,8 +248,8 @@
       heights.push(Math.max(...sky));
     }
     const uw = timeline.length * MAX + (timeline.length - 1) * GAP, uh = Math.max(...heights) * U;
-    const k = Math.min(W / uw, (H - CAP) / uh);
-    const ox = (W - uw * k) / 2, base = (H - CAP - uh * k) / 2 + uh * k;
+    const k = Math.max(minScale(), Math.min(W / uw, (H - CAP) / uh));
+    const ox = Math.max(0, (W - uw * k) / 2), base = Math.max(0, (H - CAP - uh * k) / 2) + uh * k;
     const col = (st) => ox + timeline.findIndex((s) => s.si === st.si) * (MAX + GAP) * k;
     const wide = (MAX + GAP) * k >= 108;                      // 좁으면 제목은 생략
     const g = [
@@ -257,7 +266,7 @@
       const { gx, gy } = spot.get(p);
       return inset(col(p.story) + gx * U * k, base - gy * U * k - p.s * k, p.s, k);
     });
-    return { items, guides: g };
+    return { items, guides: g, w: uw * k, h: uh * k + CAP, fromBottom: true };
   }
 
   // 한 묶음의 이야기에서 분류가 차지하는 면적 비율
@@ -285,11 +294,12 @@
       },
       text() {
         const areas = stories.map(areaOf), max = Math.max(...areas), min = Math.min(...areas);
-        // 총면적이 같은 이야기는 함께 적음
+        // 총면적이 같은 이야기는 함께 적음 (4개 이상이면 2개만 적고 나머지는 개수로)
         const names = (v) => {
           const list = stories.filter((st) => areaOf(st) === v).map((st) => st.title);
+          if (list.length > 3) return `${list.slice(0, 2).map((t) => `<b>${t}</b>`).join("·")} 등 ${list.length}개가`;
           const last = list[list.length - 1];
-          return list.map((t) => `<b>‘${t}’</b>`).join("·") + josa(last, "이/가").slice(last.length);
+          return list.map((t) => `<b>${t}</b>`).join("·") + josa(last, "이/가").slice(last.length);
         };
         if (max === min) return "모든 이야기의 총면적이 같습니다.";
         return `총면적은 ${names(max)} 가장 크고, ${names(min)} 가장 작습니다.`;
@@ -450,6 +460,16 @@
       pages[index].querySelectorAll(".fig").forEach((row) => row.style.setProperty("--r", row.r))));
   }
 
+  // 내용이 분석 화면보다 크면 그 방향으로 스크롤을 켬
+  const sizer = board.appendChild(Object.assign(document.createElement("i"), { className: "board__sizer" }));
+  function fitScroll(L, { W, H }, changed) {
+    const x = (L.w || 0) > W + 1, y = (L.h || 0) > H + 1;
+    board.classList.toggle("is-scroll", x || y);
+    sizer.hidden = !(x || y);
+    sizer.style.translate = `${Math.ceil(x ? L.w : 1) - 1}px ${Math.ceil(y ? L.h : 1) - 1}px`;
+    if (changed || !(x || y)) board.scrollTo(0, y && L.fromBottom ? L.h : 0);
+  }
+
   function apply(id, animate) {
     const m = MODES.find((x) => x.id === id) || MODES[0];
     const changed = m !== current;
@@ -459,9 +479,10 @@
     timers.forEach(clearTimeout);
     timers = [];
 
-    const view = { W: board.clientWidth, H: board.clientHeight };
+    const view = { W: board.offsetWidth, H: board.offsetHeight };   // 스크롤 막대와 무관한 크기
     if (!animate || !faceSize) setFace(view);
     const L = m.layout(view);
+    fitScroll(L, view, changed);
 
     // 탭
     const index = MODES.indexOf(m);
@@ -527,7 +548,7 @@
     const t = p.t;
     const word = p.label.replace("\n", " ");
     tip.textContent = word === p.story.title ? word : `${word} · ${p.story.title}`;
-    const below = t.y < 36;
+    const below = t.y - board.scrollTop < 36;
     tip.style.translate = `${Math.round(t.x)}px ${Math.round(below ? t.y + t.s + 6 : t.y - 6)}px`;
     tip.style.transform = below ? "none" : "translateY(-100%)";
     tip.classList.add("is-shown");
@@ -546,7 +567,7 @@
     $("pick-clue").hidden = !p.clue;
     const link = $("pick-link");
     link.href = `stories.html#${p.story.id}`;
-    link.textContent = `‘${p.story.title}’ 이야기 열기 →`;
+    link.textContent = `${p.story.title} 이야기 열기 →`;
   }
 
   const pieceOf = (e) => {
@@ -583,6 +604,23 @@
 
   $("pick-close").addEventListener("click", () => pick(null));
 
+  // 가로로만 넘치는 화면은 마우스 휠(세로)로도 넘김
+  board.addEventListener("wheel", (e) => {
+    if (!board.classList.contains("is-scroll") || board.scrollHeight > board.clientHeight + 1) return;
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    board.scrollLeft += e.deltaY;
+  }, { passive: false });
+
+  // 이야기 줄을 누르면 화면 밖에 있는 그 이야기의 블록으로 이동
+  reading.addEventListener("click", (e) => {
+    const row = e.target.closest(".fig[data-story]");
+    if (!row || !board.classList.contains("is-scroll")) return;
+    const own = pieces.filter((p) => p.story.si === +row.dataset.story).map((p) => p.t);
+    const mid = (a, size) => (Math.min(...own.map((t) => t[a])) + Math.max(...own.map((t) => t[a] + t.s)) - size) / 2;
+    board.scrollTo({ left: mid("x", board.clientWidth), top: mid("y", board.clientHeight), behavior: reduceMotion ? "auto" : "smooth" });
+  });
+
   // 수치 줄에 올리면 해당 분류 · 이야기의 블록만
   reading.addEventListener("pointerover", (e) => {
     const row = e.target.closest(".fig");
@@ -617,7 +655,7 @@
   // 크기가 실제로 달라졌을 때만 다시 배치
   let size = "";
   new ResizeObserver(() => {
-    const next = `${board.clientWidth}x${board.clientHeight}`;
+    const next = `${board.offsetWidth}x${board.offsetHeight}`;
     if (next === size) return;
     const first = !size;
     size = next;
@@ -628,6 +666,6 @@
   apply(location.hash.slice(1), false);
   // 처음 위치가 잡힌 뒤부터 밀리는 움직임을 켬 (#기준 으로 바로 열 때 미끄러지지 않게)
   requestAnimationFrame(() => requestAnimationFrame(() => reading.classList.add("is-ready")));
-  size = `${board.clientWidth}x${board.clientHeight}`;
+  size = `${board.offsetWidth}x${board.offsetHeight}`;
   BlockLabel.ready.then(() => apply(current.id, false));
 })();

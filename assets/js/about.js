@@ -9,6 +9,7 @@
   "use strict";
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const rand = (min, max) => min + Math.random() * (max - min);
   const sign = () => (Math.random() < 0.5 ? -1 : 1);
 
@@ -84,10 +85,13 @@
     setTimeout(gather, 450);   // 화면 전환이 걷힌 뒤 조립
   }
 
-  /* ---------- 조립판 크기: 첫 줄 윗선 ~ 마지막 줄 아랫선에 맞춤 ---------- */
+  /* ---------- 조립판 크기: 첫 화면에 전체가 들어오게 ----------
+     스크롤하면 CSS sticky 로 화면에 남아, 본문 단어에 올릴 때 항상 보임 */
 
   const play = document.querySelector(".play");
+  const body = document.querySelector(".about__body");
   const text = document.querySelector(".about__text");
+  const GAP = 24;            // 화면 아랫선과의 여백
 
   // 줄 간격 때문에 생기는 글자 위아래의 빈 공간
   const leading = (node) => {
@@ -98,38 +102,43 @@
   function fitBoard() {
     const area = document.getElementById("board");
     if (window.innerWidth <= 860) {
-      area.style.width = play.style.marginTop = "";
+      area.style.width = play.style.maxWidth = play.style.marginTop = "";
       return;
     }
-    const bar = play.querySelector(".play__bar"), hint = bar.querySelector("span");
-    const edge = leading(text);
-    play.style.marginTop = `${edge}px`;
-    // 조립판 아래에 있는 안내문 글자의 아랫선까지의 높이
-    const below = hint.getBoundingClientRect().bottom - leading(hint) - area.getBoundingClientRect().bottom;
-    const height = Math.max(240, text.offsetHeight - edge * 2 - below);
-    area.style.width = `${(height * 368) / 644}px`;
+    // 고정된 상단바 바로 아래에 멈추도록
+    play.style.top = `${document.querySelector(".site-head").offsetHeight + 8}px`;
+    const edge = leading(text.querySelector("p"));
+    play.style.marginTop = `${edge}px`;       // 첫 줄 글자의 윗선에 맞춤
+    // 조립판 아래 안내문까지의 높이
+    const below = play.getBoundingClientRect().bottom - area.getBoundingClientRect().bottom;
+    // 맨 위에서 열었을 때 남는 화면 높이
+    const top = body.getBoundingClientRect().top + window.scrollY + edge;
+    const height = Math.max(240, window.innerHeight - top - below - GAP);
+    area.style.width = "100%";                 // 정사각형 판: 폭 = 높이
+    play.style.maxWidth = `${Math.min(height, 600)}px`;   // 안내문도 판과 같은 폭
   }
-  // 본문 크기가 바뀔 때(창 크기 변경 포함)만 다시 맞춤
-  new ResizeObserver(fitBoard).observe(text);
+  window.addEventListener("resize", fitBoard);
   document.fonts.ready.then(fitBoard);
+  fitBoard();
 
   /* ---------- 2 & 3. 조립판 ---------- */
 
-  const UNIT = 46, BOARD_W = 368;
+  const UNIT = 46, BOARD_W = 460, BOARD_H = 460;
   const SIZES = [46, 92, 138, 184, 276];
   const FACE = 276;          // 면은 가장 큰 크기로 한 번만 그리고 scale로 줄임
   const CATS = Object.fromEntries(Object.entries({
-    context: "상황·<br>맥락", action: "행동", reaction: "타인의<br>반응", result: "결과", emotion: "감정",
+    context: "상황과 <br>맥락", action: "행동과 <br>반응", reaction: "타인의<br>반응", result: "결과와 <br>영향", emotion: "감정",
   }).map(([key, name]) => [key, { name, ...Common.CATS[key] }]));
   // [분류, x, y, 크기]
   const ORIGIN = [
     ["context",    0,   0, 184],
     ["emotion",  230,  46, 138],
-    ["action",     0, 184,  92],
-    ["reaction",  92, 184, 276],
-    ["emotion",    0, 276,  46],
-    ["result",     0, 460, 184],
+    ["action",    92, 184,  92],
+    ["reaction", 184, 184, 276],
+    ["emotion",   46, 230,  46],
+    ["result",     0, 276, 184],
   ];
+
 
   const board = document.getElementById("board");
   const terms = [...document.querySelectorAll(".term")];
@@ -137,7 +146,7 @@
 
   board.style.setProperty("--face", `${(FACE / BOARD_W) * 100}cqw`);
 
-  // 좌표는 368 기준으로 저장하고 화면에는 cqw 로 표시 (창 크기에 자동으로 맞음)
+  // 좌표는 460 기준으로 저장하고 화면에는 cqw 로 표시 (창 크기에 자동으로 맞음)
   function place(b) {
     const s = b.el.style;
     s.translate = `${(b.x / BOARD_W) * 100}cqw 0px`;
@@ -156,7 +165,7 @@
   }
 
   // 판에서 크게 벗어나지 않게
-  const clamp = (v, s) => Math.max(-UNIT * 2, Math.min(v, (s === "x" ? BOARD_W : 644) - UNIT));
+  const clamp = (v, s) => Math.max(-UNIT * 2, Math.min(v, (s === "x" ? BOARD_W : BOARD_H) - UNIT));
 
   const blocks = ORIGIN.map(([cat, x, y, size]) => {
     const el = document.createElement("button");
