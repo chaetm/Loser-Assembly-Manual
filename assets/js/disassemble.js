@@ -2,7 +2,7 @@
    다시 해체하기
    ---------------------------------------------------------
    stories-data.js 의 모든 이야기에서 블록을 떼어 내
-   조립 · 색상 · 크기 · 위치 · 시간 기준으로 다시 늘어놓고,
+   면적 · 색상 · 위치 · 시간 기준으로 다시 늘어놓고,
    기준마다 주요 수치 → 해석을 보여줌.
    (수치와 해석 문장은 데이터에서 계산하므로 이야기를 추가해도 자동으로 바뀜)
    움직임 규칙은 다른 페이지와 같음: 크기 → 가로 이동 → 세로 이동
@@ -64,11 +64,10 @@
   const pieces = stories.flatMap((st) => st.blocks.map(([c, x, y, s, label, clue]) => ({ cat: c, x, y, s, label, clue, story: st })));
 
   // 분류별 통계
-  const stat = Object.fromEntries(ORDER.map((c) => [c, { count: 0, area: 0, sum: 0, big: 0, cx: 0, cy: 0 }]));
+  const stat = Object.fromEntries(ORDER.map((c) => [c, { count: 0, area: 0, cx: 0, cy: 0 }]));
   for (const p of pieces) {
     const t = stat[p.cat], b = p.story.box;
-    t.count++; t.area += p.s * p.s; t.sum += p.s;
-    if (p.s === MAX) t.big++;
+    t.count++; t.area += p.s * p.s;
     // 이야기마다 조형물 안에서의 상대 위치 (0 = 왼쪽·위, 1 = 오른쪽·아래)
     t.cx += (p.x + p.s / 2 - b.x) / b.w;
     t.cy += (p.y + p.s / 2 - b.y) / b.h;
@@ -76,7 +75,7 @@
   const cats = ORDER.filter((c) => stat[c].count);
   for (const c of cats) {
     const t = stat[c];
-    t.avg = t.sum / t.count; t.cx /= t.count; t.cy /= t.count;
+    t.cx /= t.count; t.cy /= t.count;
   }
   const total = {
     count: pieces.length,
@@ -110,7 +109,7 @@
   // 조각 사이에 틈을 남김
   const inset = (x, y, s, k) => ({ x: x + (INSET / 2) * k, y: y + (INSET / 2) * k, s: Math.max(1, (s - INSET) * k) });
 
-  // 1. 조립: 이야기별 원래 형태를 같은 배율로 나란히
+  // 1. 면적: 이야기별 원래 형태를 같은 배율로 나란히
   function layoutOrigin({ W, H }) {
     const CW = Math.max(...stories.map((s) => s.box.w)), CH = Math.max(...stories.map((s) => s.box.h));
     const GAP = 92, CAP = 48, n = stories.length;
@@ -183,27 +182,7 @@
     return { items, guides: g, w: uw * k, h: uh * k + CAP, fromBottom: true };
   }
 
-  // 3. 크기: 분류별 한 줄, 큰 것부터 아랫선 맞춤 (조립 설명서 4단계와 같은 방식)
-  function layoutSize({ W, H }) {
-    const GAP = 46, RIGHT = 120;
-    const rows = cats.map((c) => pieces.filter((p) => p.cat === c).sort((a, b) => b.s - a.s));
-    const rowW = rows.map((r) => r.reduce((v, p) => v + p.s, 0)), rowH = rows.map((r) => r[0].s);
-    const uw = Math.max(...rowW), uh = rowH.reduce((a, b) => a + b, 0) + (rows.length - 1) * GAP;
-    const k = Math.max(minScale(), Math.min((W - RIGHT) / uw, H / uh));
-    const ox = Math.max(0, (W - (uw * k + RIGHT)) / 2);
-    let y = Math.max(0, (H - uh * k) / 2);
-    const spot = new Map(), g = [];
-    rows.forEach((r, ri) => {
-      const base = y + rowH[ri] * k;
-      let x = ox;
-      for (const p of r) { spot.set(p, inset(x, base - p.s * k, p.s, k)); x += p.s * k; }
-      g.push({ type: "text", x: x + 12, y: base, align: "b", text: `평균 ${Math.round(stat[cats[ri]].avg)}px` });
-      y = base + GAP * k;
-    });
-    return { items: pieces.map((p) => spot.get(p)), guides: g, w: uw * k + RIGHT, h: uh * k };
-  }
-
-  // 4. 위치: 모든 이야기를 한 좌표판에 겹쳐 놓음 (크기는 줄여서) + 분류별 평균 위치
+  // 3. 위치: 모든 이야기를 한 좌표판에 겹쳐 놓음 (크기는 줄여서) + 분류별 평균 위치
   function layoutPosition({ W, H }) {
     const P = 1000, F = 0.4, PAD = (MAX * F) / 2, L = 92, B = 48;
     const u = P + PAD * 2, k = Math.min((W - L) / u, (H - B) / u);
@@ -227,7 +206,7 @@
     return { items, guides: g, depth: true };
   }
 
-  // 5. 시간: 일어난 순서대로 이야기마다 한 기둥. 블록을 분류 순서로 아래부터 쌓아 구성의 변화를 비교
+  // 4. 시간: 일어난 순서대로 이야기마다 한 기둥. 블록을 분류 순서로 아래부터 쌓아 구성의 변화를 비교
   function layoutTime({ W, H }) {
     const U = 46, COLS = MAX / U, GAP = 46, CAP = 56;
     const spot = new Map(), heights = [];
@@ -284,7 +263,7 @@
 
   const MODES = [
     {
-      id: "origin", tab: "조립", layout: layoutOrigin,
+      id: "origin", tab: "면적", layout: layoutOrigin,
       // 이야기별 총면적과 블록 수
       figs() {
         const max = Math.max(...stories.map(areaOf));
@@ -320,14 +299,6 @@
         if (small.d >= 2) s += ` ${cat(small.c, "은/는")} 자주 떠오르지만 작게 남습니다.`;
         if (large.d <= -2) s += ` ${cat(large.c, "은/는")} 드물어도 크게 남습니다.`;
         return s;
-      },
-    },
-    {
-      id: "size", tab: "크기", layout: layoutSize,
-      figs: () => catRows((c) => `평균 ${Math.round(stat[c].avg)}px<small>최대 ${stat[c].big}개</small>`, (c) => stat[c].avg / best(cats, "avg")),
-      text() {
-        const r = rank("avg"), top = r[0], low = r[r.length - 1];
-        return `판단에 가장 크게 영향을 준 요소는 ${cat(top)}, 가장 작은 요소는 ${cat(low)}입니다.`;
       },
     },
     {

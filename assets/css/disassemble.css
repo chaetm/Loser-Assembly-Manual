@@ -34,7 +34,7 @@ body { overflow-x: clip; }
 }
 
 /* 조립 설명서의 진행 바와 같은 형태: 선택한 기준 아래로 색 블록이 이동 */
-.modes { --n: 5; --i: 0; }
+.modes { --n: 4; --i: 0; }
 .modes__track {
   position: relative;
   height: 6px;
