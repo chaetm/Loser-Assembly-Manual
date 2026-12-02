@@ -520,7 +520,12 @@
   function showTip(p) {
     const t = p.t;
     const word = p.label.replace("\n", " ");
-    tip.textContent = word === p.story.title ? word : `${word} · ${p.story.title}`;
+    tip.replaceChildren(word);
+    if (word !== p.story.title) {                 // 키워드 아래 줄에 이야기 제목 (조금 작게)
+      const sub = document.createElement("small");
+      sub.textContent = p.story.title;
+      tip.append(sub);
+    }
     const below = t.y - board.scrollTop < 36;
     tip.style.translate = `${Math.round(t.x)}px ${Math.round(below ? t.y + t.s + 6 : t.y - 6)}px`;
     tip.style.transform = below ? "none" : "translateY(-100%)";
@@ -533,7 +538,7 @@
     box.hidden = !p;
     rest();
     if (!p) return;
-    $("pick-cat").textContent = `${NAMES[p.cat]} · ${p.story.when.age}살 ${p.story.when.season}`;
+    $("pick-cat").innerHTML = `<span>${NAMES[p.cat]}</span><span class="pick__when">${p.story.when.age}살 ${p.story.when.season}</span>`;
     $("pick-cat").style.setProperty("--c", CATS[p.cat].bg);
     $("pick-word").textContent = p.label;
     $("pick-clue").textContent = p.clue || "";

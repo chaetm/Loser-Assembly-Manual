@@ -147,6 +147,7 @@ body { overflow-x: clip; }
   opacity: 0;
   transition: opacity .15s ease;
 }
+.tip small { display: block; font-size: 11px; font-weight: 400; opacity: .8; }   /* 이야기 제목: 키워드보다 작게 */
 .tip.is-shown { opacity: 1; }
 
 /* ---------- 수치 · 해석 ---------- */
@@ -232,6 +233,7 @@ body { overflow-x: clip; }
   border: 0;
 }
 .pick__cat { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 13px; font-weight: 700; }
+.pick__when { margin-left: 12px; }          /* 분류와 나이·계절 사이: 점 대신 여백 */
 .pick__cat::before { content: ""; width: 14px; height: 14px; background: var(--c); }
 .pick__word { margin: 0 0 10px; font-size: 24px; font-weight: 700; line-height: 1.25; white-space: pre-line; }
 .pick__clue { margin: 0 0 16px; }
