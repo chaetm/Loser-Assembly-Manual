@@ -61,9 +61,12 @@
     </div>
     <!-- 스크롤하면 다음 이야기로 넘어간다는 표지 -->
     <button type="button" class="next-cue" id="next-cue">
-      <span>스크롤하면 다음 이야기</span>
-      <svg class="arw arw--down" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg>
+      <span class="for-wheel">스크롤하면 다음 이야기</span>
+      <span class="for-touch">다음 이야기</span>
+      <svg class="arw arw--down for-wheel" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg>
+      <svg class="arw for-touch" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg>
     </button>
+    <p class="swipe-hint">옆으로 밀어서 이야기를 넘길 수 있어요</p>
   </article>
 
   <script src="assets/js/stories-data.js"></script>

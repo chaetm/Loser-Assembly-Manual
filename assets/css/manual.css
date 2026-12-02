@@ -241,7 +241,7 @@ body { overflow-x: clip; }
   .site-head,
   .step:not(:first-child) { scroll-snap-align: start; scroll-snap-stop: always; }
   .axes { font-size: 10px; }
-  .next-cue { left: 20px; bottom: 12px; }
+  .next-cue { display: none !important; }
 }
 
 /* ---------- 데스크탑: 상단바 · 제목 · 진행 바 · 화면은 고정, 설명만 교체 ---------- */

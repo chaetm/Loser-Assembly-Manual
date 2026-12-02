@@ -411,6 +411,33 @@ button, input, select, textarea {
   50%      { translate: 0 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .next-cue .arw { animation: none; } }
+.for-touch, .swipe-hint { display: none; }
+
+/* 휠이 없는 화면(휴대폰·태블릿): '스크롤하면' 안내 대신 누르는 버튼으로.
+   화면에 고정하면 본문을 가리므로 글 흐름 맨 아래에 둠 */
+@media (max-width: 860px), (hover: none) {
+  .for-wheel { display: none; }
+  .for-touch { display: inline-block; }
+  .detail .next-cue {
+    position: static;
+    width: 100%;
+    justify-content: center;
+    margin: 8px 0 0;
+    padding: 14px;
+    font-size: var(--fs-body);
+    font-weight: 700;
+    color: var(--c-paper);
+    background: var(--c-ink);
+  }
+  .detail .next-cue .arw { animation: none; }
+  .swipe-hint {
+    display: block;
+    margin: 10px 0 0;
+    font-size: var(--fs-small);
+    text-align: center;
+    opacity: .55;
+  }
+}
 
 /* ---------- 반응형 ---------- */
 
@@ -426,6 +453,26 @@ button, input, select, textarea {
     width: min(62vw, 300px);
   }
   .bar__btn kbd { display: none; }
+
+  /* 하단 바: 다시 조립(위) · 프로젝트 정보(아래)로 두 줄 */
+  .bar {
+    height: auto;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+    padding: 12px var(--pad) 20px;
+  }
+  .bar__status { justify-content: flex-end; }
+  .bar__btn { white-space: nowrap; }
+  .bar__credit {
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, var(--c-ink) 15%, transparent);
+    font-size: 12px;
+  }
+  .bar__credit a { align-self: flex-start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

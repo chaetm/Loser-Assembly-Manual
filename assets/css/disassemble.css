@@ -123,6 +123,7 @@ body { overflow-x: clip; }
 .g--num { font-size: clamp(15px, 1.3vw, 20px); font-variant-numeric: tabular-nums; }
 .g--sub { font-weight: 500; font-size: 12px; }
 .g--line { background: var(--c-ink); }
+.g--clip { overflow: hidden; text-overflow: ellipsis; }
 .g--mark {
   width: 26px;
   height: 26px;
@@ -264,7 +265,8 @@ body { overflow-x: clip; }
   }
   .dis__lead { margin-bottom: 24px; }
   .modes button { font-size: 15px; }
-  .dis__stage { position: relative; top: 0; height: 62svh; min-height: 360px; margin-top: 16px; }
+  /* 휴대폰: 면적 기준의 이야기 10개가 안쪽 스크롤 없이 한 번에 보이는 높이 (안쪽 세로 스크롤은 찾기 어려움) */
+  .dis__stage { position: relative; top: 0; height: max(62svh, 660px); min-height: 360px; margin-top: 16px; }
 }
 
 /* ---------- 데스크탑: 스크롤 없이 한 화면에 들어오도록, 낮은 화면에서는 간격을 줄임 ---------- */

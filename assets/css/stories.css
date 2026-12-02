@@ -177,7 +177,7 @@ html { overscroll-behavior: none; }   /* 끝에서 더 당겨도 페이지가 �
     grid-template-areas: "title" "shape" "text";
   }
   .detail__shape { margin: 0 0 40px; }
-  .shape { --h: 60svh; margin: 0 auto; }
+  .shape { --h: 50svh; margin: 0 auto; }
   .legend { justify-content: center; }
 }
 

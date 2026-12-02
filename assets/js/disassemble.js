@@ -137,7 +137,7 @@
       const x = ox + shift + col * (CW + GAP) * k + ((CW - st.box.w) / 2) * k;
       const y = oy + row * ((CH + GAP) * k + CAP) + (CH - st.box.h) * k;   // 아랫선 맞춤
       cell.set(st, { x, y });
-      g.push({ type: "text", x, y: y + st.box.h * k + 8, text: st.title, href: `stories.html#${st.id}` });
+      g.push({ type: "text", x, y: y + st.box.h * k + 8, text: st.title, href: `stories.html#${st.id}`, max: (CW + GAP * 0.8) * k - ((CW - st.box.w) / 2) * k });
       g.push({ type: "text", cls: "sub", x, y: y + st.box.h * k + 27, text: `${num(areaOf(st))}px²` });
     });
     const items = pieces.map((p) => {
@@ -370,6 +370,7 @@
       el.style.top = `${g.y}px`;
       if (g.type === "line") { el.style.width = `${g.w}px`; el.style.height = `${g.h}px`; }
       if (g.type === "mark") el.style.setProperty("--c", g.color);
+      if (g.max) { el.style.maxWidth = `${Math.max(40, g.max)}px`; el.classList.add("g--clip"); }   // 칸을 넘으면 말줄임
       if (g.type === "text") {
         const a = g.align || "";
         el.style.transform = `translate(${a.includes("c") ? "-50%" : a.includes("r") ? "-100%" : "0"}, ${a.includes("b") ? "-100%" : "0"})`;
