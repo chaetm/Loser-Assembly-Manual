@@ -57,7 +57,7 @@ body { height: auto; overflow-x: clip; }
   font-size: clamp(22px, 2.2vw, 32px);
   font-weight: 700;
   line-height: 1.45;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 .about__terms {
   display: flex;
@@ -150,8 +150,8 @@ body { height: auto; overflow-x: clip; }
   color: var(--c-paper);
   background: var(--c-ink);
   line-height: 1.2;
-  border: 1px solid var(--c-ink);
-  padding: 2px 4px;   /* 키워드 블록처럼 좁은 여백 */
+  border: 0;
+  padding: var(--chip-pad);   /* 상단바 메뉴 호버와 같은 여백 */
   cursor: var(--cur-pointer);
 }
 

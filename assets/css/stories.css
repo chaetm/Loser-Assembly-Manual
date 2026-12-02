@@ -13,8 +13,11 @@ a { color: inherit; }
 
 .gallery__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(180px, 28vw), 1fr));
-  gap: clamp(16px, 3vw, 48px);
+  --gap: clamp(16px, 3vw, 48px);
+  --max-cols: 6;                   /* 한 줄 최대 개수 */
+  /* 칸 최소 너비를 "6칸으로 나눈 너비" 이상으로 잡아 6개를 넘지 않게 함 */
+  grid-template-columns: repeat(auto-fill, minmax(max(min(180px, 28vw), calc((100% - (var(--max-cols) - 1) * var(--gap)) / var(--max-cols))), 1fr));
+  gap: var(--gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -37,7 +40,7 @@ a { color: inherit; }
 /* 좌우 밀기는 이야기 넘기기에 사용, 위아래 스크롤은 그대로 */
 .detail { padding: 8px var(--pad) 32px; touch-action: pan-y pinch-zoom; min-height: calc(100svh - 80px); }
 .detail__shape { cursor: var(--cur-pointer); user-select: none; }
-html { overscroll-behavior-x: none; }
+html { overscroll-behavior: none; }   /* 끝에서 더 당겨도 페이지가 늘어나지 않음 */
 
 .detail__nav {
   display: flex;
@@ -45,8 +48,22 @@ html { overscroll-behavior-x: none; }
   font-size: 14px;
   font-weight: 700;
 }
-.detail__nav a { text-decoration: none; padding: 6px 0; }
-.detail__nav a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* 호버: 상단바 메뉴와 같은 방식 — 먹색 면이 아래에서 차오르고 글자는 밝아짐 */
+.detail__nav a {
+  display: block;
+  line-height: 1.2;
+  text-decoration: none;
+  margin: calc(var(--chip-pad) * -1);
+  padding: var(--chip-pad);
+  background: linear-gradient(var(--c-ink), var(--c-ink)) left bottom / 100% 0% no-repeat;
+  transition: background-size .35s var(--ease-assemble), color .2s ease .08s;
+}
+.detail__nav a:hover,
+.detail__nav a:focus-visible {
+  color: var(--c-paper);
+  background-size: 100% 100%;
+  outline: none;
+}
 .detail__pager { display: flex; gap: 20px; }
 
 .detail__body {
@@ -83,7 +100,7 @@ html { overscroll-behavior-x: none; }
   margin: 0 0 40px;
   font-size: var(--title-size);
   line-height: 1.15;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   word-break: keep-all;
 }
 .detail__title:focus { outline: none; }
@@ -112,8 +129,8 @@ html { overscroll-behavior-x: none; }
 /* 남은 화면 높이 안에 전체가 들어오게 (--ar: 조립판 가로÷세로) */
 .shape {
   container-type: inline-size;
-  --h: max(280px, calc(100vh - var(--shape-top, 200px) - 76px));
-  --h: max(280px, calc(100svh - var(--shape-top, 200px) - 76px));
+  --h: max(280px, calc(100vh - var(--shape-top, 200px) - 88px));
+  --h: max(280px, calc(100svh - var(--shape-top, 200px) - 88px));
   position: relative;
   width: min(100%, calc(var(--h) * var(--ar, 1)));
   aspect-ratio: var(--ar, 1);
@@ -142,6 +159,7 @@ html { overscroll-behavior-x: none; }
   justify-content: flex-end;
   gap: 6px 16px;
   margin: 20px 0 0;
+  line-height: 1.4;               /* 새 폰트의 기본 줄 높이가 커서 지정 */
   padding: 0;
   list-style: none;
   font-size: var(--fs-small);

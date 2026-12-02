@@ -2,7 +2,34 @@
    폐급 조립 설명서 — 메인
    ========================================================= */
 
+/* 폰트: SM3SPgoT (굵기가 한 가지뿐이라 모든 굵기에 이 파일을 쓰고, 가짜 굵게는 만들지 않음) */
+@font-face {
+  font-family: "SM3SPgoT";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/1144.ttf") format("truetype");
+}
+
+/* 영문·숫자 섞어짜기: 한글은 SM3SPgoT, 영문·숫자는 Montserrat Medium
+   - size-adjust 95%: 대문자·숫자 높이를 한글 폰트의 영문(0.665em)에 맞춤 (Montserrat는 0.70em으로 큼)
+   - 줄 높이 값은 SM3SPgoT 와 같게 고정 → 섞여도 줄 간격이 흔들리지 않음
+   - 공백·문장부호는 한글 폰트를 써서 어절 사이 간격이 그대로 */
+@font-face {
+  font-family: "Montserrat Mix";
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/Montserrat-Medium.ttf") format("truetype");
+  unicode-range: U+0025, U+002C, U+002E, U+0030-0039, U+0041-005A, U+0061-007A, U+00B2;
+  size-adjust: 95%;
+  ascent-override: 80%;
+  descent-override: 20%;
+  line-gap-override: 100%;
+}
+
 :root {
+  --chip-pad: 4px;   /* 호버로 채워지는 메뉴·버튼의 상하좌우 여백 (모두 같음) */
   /* 지정 색상 */
   --c-paper:   #F9FAFB;  /* 배경 · 밝은 텍스트 */
   --c-ink:     #181818;  /* 상황/맥락 */
@@ -48,9 +75,16 @@ body {
   margin: 0;
   background: var(--c-paper);
   color: var(--c-ink);
-  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-family: "Montserrat Mix", "SM3SPgoT", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.03em;       /* 모든 글자 자간 -3% */
   overflow-x: hidden;
+}
+
+/* 버튼 안 글자(조립판 블록 등)도 사이트 폰트·자간을 따르도록 */
+button, input, select, textarea {
+  font-family: inherit;
+  letter-spacing: inherit;
 }
 
 .sr-only {
@@ -150,12 +184,12 @@ body {
    블록(container) 폭 기준이라 블록 크기가 변하면 글씨도 정확히 같이 변함 */
 .block-label {
   position: absolute;
-  top: 0.2cqw;
+  top: 1.4cqw;                    /* 위쪽이 옆(3.4cqw)보다 좁아 보여 시각 보정 */
   left: 3.4cqw;
   font-size: calc(100cqw * var(--label-ratio, .265));
   font-weight: 700;
   line-height: 1.13;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
   text-align: left;
   white-space: nowrap;
 }
@@ -166,12 +200,27 @@ body {
   z-index: 2;
 }
 
+.arw {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;              /* 폰트 획 굵기(약 0.095em)에 맞춤 */
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 10;
+  overflow: visible;
+}
+.arw--left { transform: scaleX(-1); }
+.arw--down { transform: rotate(90deg); }
+
 .block__arrow {
   position: absolute;
   right: 6cqw;
   bottom: 5cqw;
   font-size: calc(100cqw * var(--label-ratio, .26));
-  font-weight: 700;
   line-height: 1;
   opacity: 0;
   transform: translateX(-8px);
@@ -212,7 +261,7 @@ body {
   padding: 0 var(--pad);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 
 .bar__status {
@@ -285,8 +334,9 @@ body {
 .site-head nav a {
   position: relative;
   display: block;
-  margin: -4px -6px;
-  padding: 4px 6px;
+  line-height: 1.2;               /* 버튼(.action)과 같은 줄 높이: 폰트 기본 줄 높이가 커서 상하가 넓어 보였음 */
+  margin: calc(var(--chip-pad) * -1);
+  padding: var(--chip-pad);
   background: linear-gradient(var(--hc, var(--c-ink)), var(--hc, var(--c-ink))) left bottom / 100% 0% no-repeat;
   transition: background-size .35s var(--ease-assemble), color .2s ease .08s;
 }
@@ -303,6 +353,10 @@ body {
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   cursor: var(--cur-pointer);
+  /* 칠해졌을 때 색 면이 글자에 붙어 보이지 않도록 사방으로 여백 (밑줄도 글자에서 떨어짐).
+     좌우는 음수 margin으로 상쇄해서 글자 위치는 그대로 */
+  padding: .12em .25em .16em;
+  margin: 0 -.25em;
   background: linear-gradient(var(--tc), var(--tc)) left bottom / 100% .09em no-repeat;
   transition: background-size .35s var(--ease-assemble), color .2s ease;
 }
@@ -312,6 +366,34 @@ body {
 .term[data-cat="result"]   { --tc: var(--c-green);   --tf: var(--c-paper); }
 .term[data-cat="emotion"]  { --tc: var(--c-magenta); --tf: var(--c-paper); }
 .term.is-on { background-size: 100% 100%; color: var(--tf); outline: none; }
+
+/* ---------- 스크롤 안내 (조립 설명서 · 조립된 이야기들 공통) ---------- */
+
+.next-cue {
+  position: fixed;
+  left: var(--pad);
+  bottom: 18px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: var(--chip-pad);
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: 1.2;
+  color: var(--c-ink);
+  background: var(--c-paper);
+  border: 0;
+  cursor: var(--cur-pointer);
+}
+.next-cue[hidden] { display: none; }
+.next-cue .arw { animation: cue-bob 1.6s ease-in-out infinite; }
+.next-cue:hover { color: var(--c-paper); background: var(--c-ink); }
+@keyframes cue-bob {
+  0%, 100% { translate: 0 -2px; }
+  50%      { translate: 0 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .next-cue .arw { animation: none; } }
 
 /* ---------- 반응형 ---------- */
 

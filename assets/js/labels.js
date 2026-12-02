@@ -36,7 +36,7 @@ const BlockLabel = (() => {
 
   measure();
   api.ready = Promise.allSettled([
-    document.fonts.load("700 100px Pretendard", REF),
+    document.fonts.load("700 100px SM3SPgoT", REF),
     document.fonts.ready,
   ]).then(measure);
 

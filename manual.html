@@ -6,7 +6,6 @@
   <title>조립 설명서 — 폐급 조립 설명서</title>
   <meta name="description" content="하나의 폐급짓이 여섯 단계를 거쳐 고유한 조형물이 되는 과정.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/manual.css">
 </head>
@@ -123,6 +122,12 @@
       </div>
     </div>
   </main>
+
+  <!-- 다음 단계가 이어진다는 표지: 마지막 단계에서는 사라짐 -->
+  <button type="button" class="next-cue" id="next-cue">
+    <span>스크롤하면 다음 단계</span>
+    <svg class="arw arw--down" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg>
+  </button>
 
   <!-- 데스크탑: 화면은 고정되고, 이 빈 칸들을 스크롤한 만큼 단계가 바뀜 -->
   <div class="manual__scroll" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>

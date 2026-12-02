@@ -246,8 +246,8 @@ body { overflow-x: clip; }
   color: var(--c-paper);
   background: var(--c-ink);
   line-height: 1.2;
-  border: 1px solid var(--c-ink);
-  padding: 2px 4px;   /* 키워드 블록처럼 좁은 여백 */
+  border: 0;
+  padding: var(--chip-pad);   /* 상단바 메뉴 호버와 같은 여백 */
   text-decoration: none;
 }
 
@@ -276,6 +276,7 @@ body { overflow-x: clip; }
   .reading__page { display: flex; flex-direction: column; min-height: 0; }
   .figs { flex: 0 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; }
   .fig { padding-right: 2px; }
+  .figs { padding-right: 18px; }   /* 스크롤바와 내용 사이 간격 */
   .reading__text { flex: none; }
   .dis__head { padding-top: min(24px, 2.4svh); }
   .dis__title { margin-bottom: clamp(18px, 5svh, 52px); }      /* 제목 ↔ 소개 */

@@ -82,7 +82,7 @@
     el.href = n.href;
     el.innerHTML =
       `<span class="face"><span class="block-label">${n.lines.join("<br>")}</span>` +
-      `<span class="block__arrow" aria-hidden="true">→</span></span>`;
+      `<span class="block__arrow" aria-hidden="true"><svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg></span></span>`;
     el.setAttribute("aria-label", n.lines.join(" "));
     stage.appendChild(el);
     return { el, face: el.firstChild, kind: "nav", s: 3, x: 0, y: 0, cat: null };

@@ -83,6 +83,8 @@
   };
   // 이야기 하나의 총면적
   const areaOf = (st) => st.blocks.reduce((v, [, , , side]) => v + side * side, 0);
+  // 면적이 큰 순서 (같으면 올린 순서)
+  const byArea = [...stories].sort((a, b) => areaOf(b) - areaOf(a));
   // key 값이 큰 순서 (asc = true 면 작은 순서)
   const rank = (key, asc = false) => [...cats].sort((a, b) => (asc ? 1 : -1) * (stat[a][key] - stat[b][key]));
 
@@ -128,7 +130,7 @@
     const height = uh * k + r * CAP;
     const ox = Math.max(0, (W - uw * k) / 2), oy = Math.max(0, (H - height) / 2);
     const cell = new Map(), g = [];
-    stories.forEach((st, i) => {
+    byArea.forEach((st, i) => {
       const col = i % c, row = Math.floor(i / c);
       const inRow = Math.min(c, n - row * c);                 // 마지막 줄은 가운데로
       const shift = ((c - inRow) * (CW + GAP) * k) / 2;
@@ -267,7 +269,7 @@
       // 이야기별 총면적과 블록 수
       figs() {
         const max = Math.max(...stories.map(areaOf));
-        return stories.map((s) => ({
+        return byArea.map((s) => ({
           story: s, label: s.title, value: `${num(areaOf(s))}px²<small>${s.blocks.length}개</small>`, r: areaOf(s) / max,
         }));
       },
@@ -538,7 +540,8 @@
     $("pick-clue").hidden = !p.clue;
     const link = $("pick-link");
     link.href = `stories.html#${p.story.id}`;
-    link.textContent = `${p.story.title} 이야기 열기 →`;
+    link.textContent = `${p.story.title} 이야기 열기 `;
+    link.insertAdjacentHTML("beforeend", '<svg class="arw" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg>');
   }
 
   const pieceOf = (e) => {
@@ -548,7 +551,11 @@
   let hovered = null;
   layer.addEventListener("pointerover", (e) => {
     const p = pieceOf(e);
-    if (!p || p === hovered) return;
+    if (!p) {                                  // 블록 사이 빈 곳에 올리면 해제
+      if (hovered) { hovered = null; tip.classList.remove("is-shown"); rest(); }
+      return;
+    }
+    if (p === hovered) return;
     hovered = p;
     focus((q) => q.story === p.story);
     showTip(p);
@@ -595,17 +602,18 @@
   // 수치 줄에 올리면 해당 분류 · 이야기의 블록만
   reading.addEventListener("pointerover", (e) => {
     const row = e.target.closest(".fig");
-    if (!row) return;
+    if (!row) { clearFigFocus(); return; }     // 수치 줄이 아닌 곳(본문 등)에 올리면 바로 해제
     const figs = row.parentElement;
     figs.classList.add("has-focus");
     [...figs.children].forEach((r) => r.classList.toggle("is-on", r === row));
     if (row.dataset.cat) focus((p) => p.cat === row.dataset.cat);
     else focus((p) => p.story.si === +row.dataset.story);
   });
-  reading.addEventListener("pointerleave", () => {
+  function clearFigFocus() {
     reading.querySelectorAll(".figs").forEach((figs) => figs.classList.remove("has-focus"));
     rest();
-  });
+  }
+  reading.addEventListener("pointerleave", clearFigFocus);
 
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;

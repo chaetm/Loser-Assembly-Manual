@@ -375,6 +375,26 @@
     }
   }, { passive: false });
 
+  // 3) 마우스 휠(위아래): 페이지 끝에서 더 굴리면 다음(아래) · 이전(위) 이야기
+  //    글이 길어 스크롤이 필요하면 끝까지 읽은 뒤에 넘어감. 한 번 굴리는 동안 한 장만
+  let vLocked = false, vIdle;
+  window.addEventListener("wheel", (e) => {
+    if (detail.hidden || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    const root = document.documentElement;
+    const atBottom = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
+    const atTop = window.scrollY <= 0;
+    const dir = e.deltaY > 0 ? 1 : -1;
+    if (dir > 0 ? !atBottom : !atTop) { clearTimeout(vIdle); vLocked = true; vIdle = setTimeout(() => (vLocked = false), 220); return; }
+    e.preventDefault();                       // 끝에서는 페이지가 당겨지지 않고 글만 교체
+    clearTimeout(vIdle);
+    vIdle = setTimeout(() => (vLocked = false), 220);
+    if (vLocked) return;
+    vLocked = true;
+    slide(dir);
+  }, { passive: false });
+
+  $("next-cue").addEventListener("click", () => slide(1));
+
   window.addEventListener("hashchange", route);
   window.addEventListener("keydown", (e) => {
     if (detail.hidden || e.metaKey || e.ctrlKey || e.altKey) return;

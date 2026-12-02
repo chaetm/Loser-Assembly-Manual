@@ -6,7 +6,6 @@
   <title>조립된 이야기들 — 폐급 조립 설명서</title>
   <meta name="description" content="해체하고 다시 조립한 이야기들의 아카이브.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/stories.css">
 </head>
@@ -37,7 +36,7 @@
   <!-- 상세 -->
   <article class="detail" id="detail" hidden>
     <nav class="detail__nav" aria-label="이야기 이동">
-      <a href="#">← 목록</a>
+      <a href="#"><svg class="arw arw--left" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg> 목록</a>
       <span class="detail__pager">
         <a id="prev" href="#">이전</a>
         <a id="next" href="#">다음</a>
@@ -60,6 +59,11 @@
         </figcaption>
       </figure>
     </div>
+    <!-- 스크롤하면 다음 이야기로 넘어간다는 표지 -->
+    <button type="button" class="next-cue" id="next-cue">
+      <span>스크롤하면 다음 이야기</span>
+      <svg class="arw arw--down" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H22M13 3.5L22 12L13 20.5"/></svg>
+    </button>
   </article>
 
   <script src="assets/js/stories-data.js"></script>

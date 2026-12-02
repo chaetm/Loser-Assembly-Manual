@@ -156,6 +156,7 @@
   const desktop = window.matchMedia("(min-width: 861px)");
 
   let current = 0;
+  const cue = $("next-cue");
   let barColor = "";
   let timers = [];
 
@@ -181,6 +182,7 @@
       li.firstElementChild.toggleAttribute("aria-current", i === step - 1);
     });
     highlight(-1);
+    cue.hidden = step >= steps.length;          // 마지막 단계에서는 안내를 숨김
     drawAxes(view);
 
     // 진행 바: 단계가 바뀔 때마다 직전과 다른 색을 무작위로
@@ -287,6 +289,7 @@
     else steps[i].scrollIntoView({ behavior, block: "start" });
   };
   progress.forEach((li, i) => li.firstElementChild.addEventListener("click", () => goTo(i)));
+  cue.addEventListener("click", () => goTo(current));   // current 는 1부터 → 다음 단계의 0부터 센 번호
   $("restart").addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }));
 
   /* ---------- 마우스 휠: 한 번 굴리면 한 단계 ----------
