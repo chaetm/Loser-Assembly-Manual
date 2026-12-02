@@ -264,6 +264,23 @@ button, input, select, textarea {
   letter-spacing: -0.03em;
 }
 
+.bar__credit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;                    /* 항목 사이는 점 대신 여백으로 구분 */
+  margin: 0 auto 0 0;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.bar__credit a {
+  color: inherit;
+  text-decoration: none;
+  margin: calc(var(--chip-pad) * -1);
+  padding: var(--chip-pad);
+}
+.bar__credit a:hover,
+.bar__credit a:focus-visible { color: var(--c-paper); background: var(--c-ink); outline: none; }   /* 메뉴 호버와 같은 방식 */
+
 .bar__status {
   display: flex;
   align-items: center;

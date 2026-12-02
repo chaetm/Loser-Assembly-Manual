@@ -160,7 +160,7 @@ const STORIES = [
   },
   {
     id: "senior-year-tired",
-    when: { age: 18, season: "가을" },
+    when: { age: 19, season: "가을" },
     title: "꾀병 비용",
     text: {
       context: "늦잠을 자고 싶어서 상습적으로 비염 때문에 병원에 가야 된다고 선생님께 거짓말을 하던 시절이었다.",

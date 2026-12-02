@@ -288,7 +288,8 @@
     },
     {
       id: "color", tab: "색상", layout: layoutColor,
-      // 개수와 면적을 함께. 막대 길이 = 면적 (오른쪽 기둥 높이와 같음)
+      bar: false,      // 면적 비교는 왼쪽 기둥 높이가 이미 보여 주므로 막대는 생략
+      // 개수와 면적을 함께
       figs: () => catRows((c) => `${stat[c].count}개<small>${num(stat[c].area)}px²</small>`, (c) => stat[c].area / best(cats, "area")),
       text() {
         const ar = rank("area"), cr = rank("count");
@@ -305,6 +306,7 @@
     },
     {
       id: "position", tab: "위치", layout: layoutPosition,
+      bar: false,      // 위치는 두 축(가로·세로)이라 막대 하나로는 담기지 않고, 왼쪽 분포가 직접 보여 줌
       figs: () => catRows((c) => `현재 ${Math.round((1 - stat[c].cy) * 100)}<small>낯섦 ${Math.round(stat[c].cx * 100)}</small>`, (c) => 1 - stat[c].cy),
       text() {
         const up = rank("cy", true), top = up[0], low = up[up.length - 1];
@@ -408,7 +410,7 @@
       row.style.setProperty("--c", f.color || (f.cat ? CATS[f.cat].bg : "var(--c-ink)"));
       if (f.cat) row.dataset.cat = f.cat;
       if (f.story) row.dataset.story = f.story.si;
-      row.innerHTML = `<dt></dt><dd>${f.value}</dd><i></i>`;
+      row.innerHTML = `<dt></dt><dd>${f.value}</dd>${m.bar === false ? "" : "<i></i>"}`;
       row.firstChild.textContent = f.label;
       row.r = f.r;
       return row;

@@ -2,13 +2,14 @@
    폐급 조립 설명서 — 메인 블록 조립
    ---------------------------------------------------------
    규칙
-   1. 모든 블록은 정사각형, 한 변은 46px 그리드의 1 · 2 · 3 · 4 · 6칸
-      (화면에는 조립 전체가 영역에 꽉 차도록 같은 배율로 확대·축소해 표시)
+   1. 모든 블록은 정사각형, 한 변은 그리드의 1 · 2 · 3 · 4 · 6칸
+      (한 칸의 크기는 화면 크기로만 정해짐: 배치가 어떻게 나와도 같은 단계는 늘 같은 크기)
    2. 새 블록은 이미 놓인 블록의 한 변에 붙고, 모서리를 맞춰 정렬된다
-   3. 블록끼리 겹치지 않으며, 전체는 정해진 영역(COLS × ROWS) 안에 들어간다
+   3. 블록끼리 겹치지 않으며, 전체는 화면에 들어가는 칸 수(cols × rows) 안에 들어간다
    4. 색은 지정된 5가지 분류색 중에서 고르되, 맞닿은 블록끼리는 같은 색 금지
-   5. 메뉴 블록 4개는 서로 다른 색, 지난 조립과도 다른 색
-   6. 블록은 수직·수평으로만 이동 (대각선 이동 없음)
+   5. 메뉴 블록 중 하나는 항상 가장 큰 5단계(6칸)
+   6. 메뉴 블록 4개는 서로 다른 색, 지난 조립과도 다른 색
+   7. 블록은 수직·수평으로만 이동 (대각선 이동 없음)
    ========================================================= */
 
 (() => {
@@ -16,8 +17,9 @@
 
   // ---------- 설정 ----------
   const UNIT = 46;              // px
-  const COLS = 14;              // 조립 영역 최대 가로 칸 수
-  const ROWS = 16;              // 조립 영역 최대 세로 칸 수
+  const MAX_COLS = 14;          // 조립 영역 최대 가로 칸 수
+  const MAX_ROWS = 16;          // 조립 영역 최대 세로 칸 수
+  const GRID_N = 12;            // 화면에 칸이 (짧은 쪽으로) 이 정도 들어가도록 한 칸의 크기를 정함
   const INTERVAL = 4500;        // 자동 재조립 간격 (ms)
   const MAX_DECO = 4;           // 장식 블록 최대 개수
   const T_SIZE = 350;           // 크기·색 변경 시간 (ms)
@@ -97,6 +99,21 @@
     return { el, face: el.firstChild, kind: "deco", s: 1, x: 0, y: 0, cat: null, active: false };
   });
 
+  // ---------- 화면에서의 한 칸 크기 ----------
+  // 배치 모양과 상관없이 화면 크기로만 정함 → 같은 단계의 블록은 언제나 같은 크기.
+  // 그 크기로 화면에 들어가는 칸 수(cols × rows)가 곧 조립이 들어갈 수 있는 범위
+  const grid = { u: UNIT, cols: MAX_COLS, rows: MAX_ROWS };
+  function measureGrid() {
+    const r = stage.getBoundingClientRect();
+    const pad = parseFloat(getComputedStyle(stage.parentElement).paddingTop);
+    const h = r.height - pad;
+    grid.w = r.width; grid.h = h;
+    grid.u = Math.max(1, Math.min(r.width, h) / GRID_N);
+    grid.cols = Math.min(MAX_COLS, Math.floor(r.width / grid.u + 1e-6));
+    grid.rows = Math.min(MAX_ROWS, Math.floor(h / grid.u + 1e-6));
+    return grid;
+  }
+
   // ---------- 조립 알고리즘 ----------
   function tryLayout(items) {
     const placed = [];
@@ -118,7 +135,7 @@
         for (const [x, y] of opts) {
           if (placed.some((q) => overlaps(x, y, s, q))) continue;
           const bb = bbox([...placed, { x, y, s }]);
-          if (bb.w > COLS || bb.h > ROWS) continue;
+          if (bb.w > grid.cols || bb.h > grid.rows) continue;
           // 작게 뭉칠수록 유리하되, 무작위성을 섞어 매번 다른 모양
           cands.push({ x, y, score: bb.w * bb.h * (0.7 + Math.random() * 0.8) });
         }
@@ -154,8 +171,10 @@
   let active = [];
 
   function assemble() {
+    measureGrid();
     // 크기 정하기
-    const bigIdx = Math.random() < 0.65 ? rand(navBlocks.length) : -1;
+    // 메뉴 블록 하나는 항상 가장 큰 5단계(276px = 6칸): 전부 작아져 휑해지는 일이 없게
+    const bigIdx = rand(navBlocks.length);
     navBlocks.forEach((b, i) => (b.s = i === bigIdx ? 6 : pick(NAV_SIZES)));
 
     const decoCount = 2 + rand(MAX_DECO - 1); // 2–4개
@@ -175,11 +194,17 @@
       ok = tryLayout(order);
       if (ok) active = order;
     }
-    if (!ok) {
-      // 드물게 실패하면 크기를 줄여 다시
-      items.forEach((b) => (b.s = Math.min(b.s, b.kind === "nav" ? 3 : 2)));
-      tryLayout(items);
-      active = items;
+    // 드물게 칸이 모자라면, 가장 큰 블록(6칸)은 그대로 두고 그다음으로 큰 블록부터 한 단계씩 줄임
+    for (let step = 0; step < 12 && !ok; step++) {
+      const next = items.filter((b) => b.s !== 6 && b.s > 1).sort((a, b) => b.s - a.s)[0];
+      if (!next) break;
+      next.s -= 1;
+      for (let attempt = 0; attempt < 20 && !ok; attempt++) {
+        const sorted = items.slice().sort((a, b) => b.s - a.s);
+        const order = [sorted[0], ...shuffle(sorted.slice(1))];
+        ok = tryLayout(order);
+        if (ok) active = order;
+      }
     }
     assignColors(active);
   }
@@ -220,12 +245,11 @@
   function geometry() {
     const r = stage.getBoundingClientRect();
     const bb = bbox(active);
-    // 영역에 꽉 차게 확대·축소. 아래에는 위쪽 여백만큼을 남겨 타이틀과 높이를 맞춤
-    const pad = parseFloat(getComputedStyle(stage.parentElement).paddingTop);
-    const h = r.height - pad;
+    // 한 칸의 크기는 고정. 화면이 줄어들어 지금 모양이 넘칠 때만 그만큼 줄임
+    // (위쪽 여백만큼은 남겨 타이틀과 높이를 맞춤)
+    const { w: gw, h } = measureGrid();
     faceLimit = Math.max(1, Math.min(r.width, h));   // 어떤 블록도 이보다 클 수 없음
-    const scale = Math.min(r.width / (bb.w * UNIT), h / (bb.h * UNIT));
-    const u = UNIT * scale;
+    const u = Math.min(grid.u, gw / bb.w, h / bb.h);
     cell = u;
     const ox = (r.width - bb.w * u) / 2 - bb.x * u;
     const oy = (h - bb.h * u) / 2 - bb.y * u;
