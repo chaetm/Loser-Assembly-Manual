@@ -192,6 +192,7 @@ body { overflow-x: clip; }
   height: 0;
 }
 .module .block-label { white-space: pre; }
+.canvas.is-grow-up .module .face { transform-origin: 0 100%; }   /* 좁은 화면: 아랫변 기준으로 위로 자람 */
 .canvas[data-step="1"] .module { pointer-events: none; }
 .canvas[data-step="2"] .module { cursor: var(--cur-pointer); }
 .canvas[data-step="2"] .module.is-on .face { background: var(--c-ink) !important; color: var(--c-paper) !important; }

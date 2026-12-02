@@ -168,6 +168,10 @@
     animate = animate && !reduceMotion;
     // 필요한 크기·위치를 먼저 모두 읽고, 그다음에 한꺼번에 씀 (레이아웃 재계산 최소화)
     const view = { W: canvas.clientWidth, H: canvas.clientHeight };
+    // 좁은 화면: 2단계 모듈이 화면 아래쪽에 한 줄로 있어서, 커질 때 아래로 자라면 화면 밖으로 넘침
+    // → 아랫변을 기준으로 위로 자라게 함
+    growUp = isNarrow(view);
+    canvas.classList.toggle("is-grow-up", growUp);
     const targets = modules.map((_, i) => layout(step, i, view));
     // 해체 애니메이션의 출발점 (원문 속 문장 자리)
     const starts = step === 2 && from === 1 && animate ? modules.map((_, i) => layout(1, i, view)) : null;
@@ -241,6 +245,7 @@
 
   // 면(face)은 넉넉한 크기로 그려두고 scale로 크기를 바꿈 → GPU만 사용
   let faceSize = 0;
+  let growUp = false;
   function setFaceSize({ W, H }) {
     faceSize = Math.ceil(Math.max(W, H) * 0.5);
     canvas.style.setProperty("--face", `${faceSize}px`);
@@ -252,7 +257,8 @@
     f.transition = timing ? timing.face : "none";
     f.scale = t.s / faceSize;
     s.translate = `${t.x}px 0px`;
-    s.transform = `translateY(${t.y}px)`;
+    // 위로 자랄 때는 면의 아래쪽 모서리가 기준이므로, 면 전체 높이만큼 위로 올려서 같은 자리에 맞춤
+    s.transform = `translateY(${growUp ? t.y + t.s - faceSize : t.y}px)`;
     f.backgroundColor = t.color.bg;
     f.color = t.color.fg;
     s.opacity = t.hidden ? 0 : 1;
