@@ -291,7 +291,7 @@
     }
   }
 
-  // 이전/다음: 글은 옆으로 밀려나며 교체, 조형물은 제자리에서 변형 (dir: 1 = 다음, -1 = 이전)
+  // 이전/다음: 글은 위아래로 밀려나며 교체, 조형물은 제자리에서 변형 (dir: 1 = 다음, -1 = 이전)
   const SLIDE = 550;
   let sliding = false;
 
@@ -319,11 +319,11 @@
         slot.style.minHeight = `${height}px`;  // 이전 글이 잘리지 않게
         slot.appendChild(old);
         const out = old.animate([
-          { transform: "translateX(0)", opacity: 1 },
-          { transform: `translateX(${-100 * dir}%)`, opacity: 0 }], timing);
+          { transform: "translateY(0)", opacity: 1 },
+          { transform: `translateY(${-100 * dir}%)`, opacity: 0 }], timing);
         const into = body.animate([
-          { transform: `translateX(${100 * dir}%)`, opacity: 0 },
-          { transform: "translateX(0)", opacity: 1 }], timing);
+          { transform: `translateY(${100 * dir}%)`, opacity: 0 },
+          { transform: "translateY(0)", opacity: 1 }], timing);
         return [out.finished, into.finished.then(() => {
           into.cancel();
           old.remove();
@@ -342,49 +342,51 @@
     });
   }
 
-  // 스와이프: 왼쪽으로 밀면 다음, 오른쪽으로 밀면 이전
+  // 위아래 넘기기: 위로 밀면(아래로 스크롤) 다음, 아래로 밀면(위로 스크롤) 이전
   const SWIPE = 60;          // 넘어가는 최소 거리 (px)
+  const atBottom = () => window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const atTop = () => window.scrollY <= 0;
 
-  // 1) 손가락·펜으로 밀기 (마우스는 조형물 위에서 끌기)
+  // 1) 터치: 페이지 끝에서 더 밀면 넘어감 (시작할 때 끝에 있었던 경우만)
+  let touch = null;
+  window.addEventListener("touchstart", (e) => {
+    if (detail.hidden || e.touches.length !== 1) { touch = null; return; }
+    touch = { y: e.touches[0].clientY, x: e.touches[0].clientX, top: atTop(), bottom: atBottom() };
+  }, { passive: true });
+  window.addEventListener("touchend", (e) => {
+    if (!touch || detail.hidden) return;
+    const t = e.changedTouches[0], dy = t.clientY - touch.y, dx = t.clientX - touch.x;
+    const { top, bottom } = touch;
+    touch = null;
+    if (Math.abs(dy) < SWIPE || Math.abs(dy) < Math.abs(dx) * 1.5) return;
+    if (dy < 0 && bottom) slide(1);
+    else if (dy > 0 && top) slide(-1);
+  }, { passive: true });
+  window.addEventListener("touchcancel", () => (touch = null));
+
+  // 2) 마우스: 조형물 위에서 위아래로 끌기
   let start = null;
   detail.addEventListener("pointerdown", (e) => {
-    if (!e.isPrimary || (e.pointerType === "mouse" && (e.button !== 0 || !e.target.closest(".detail__shape")))) return;
-    start = { x: e.clientX, y: e.clientY, mouse: e.pointerType === "mouse" };
-    if (start.mouse) e.preventDefault();
+    if (e.pointerType !== "mouse" || e.button !== 0 || !e.target.closest(".detail__shape")) return;
+    start = { x: e.clientX, y: e.clientY };
+    e.preventDefault();
   });
   window.addEventListener("pointerup", (e) => {
     if (!start) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y;
     start = null;
-    if (!detail.hidden && Math.abs(dx) > SWIPE && Math.abs(dx) > Math.abs(dy) * 1.5) slide(dx < 0 ? 1 : -1);
+    if (!detail.hidden && Math.abs(dy) > SWIPE && Math.abs(dy) > Math.abs(dx) * 1.5) slide(dy < 0 ? 1 : -1);
   });
   window.addEventListener("pointercancel", () => (start = null));
 
-  // 2) 트랙패드 두 손가락 좌우 밀기: 한 번 미는 동안 한 장만
-  let travelled = 0, locked = false, idle;
-  window.addEventListener("wheel", (e) => {
-    if (detail.hidden || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    e.preventDefault();                       // 브라우저의 뒤로가기 제스처 방지
-    clearTimeout(idle);
-    idle = setTimeout(() => { travelled = 0; locked = false; }, 220);
-    if (locked) return;
-    travelled += e.deltaX;
-    if (Math.abs(travelled) > SWIPE) {
-      locked = true;
-      slide(travelled > 0 ? 1 : -1);
-    }
-  }, { passive: false });
-
-  // 3) 마우스 휠(위아래): 페이지 끝에서 더 굴리면 다음(아래) · 이전(위) 이야기
+  // 3) 휠·트랙패드: 페이지 끝에서 더 굴리면 다음(아래) · 이전(위) 이야기
   //    글이 길어 스크롤이 필요하면 끝까지 읽은 뒤에 넘어감. 한 번 굴리는 동안 한 장만
   let vLocked = false, vIdle;
   window.addEventListener("wheel", (e) => {
-    if (detail.hidden || e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-    const root = document.documentElement;
-    const atBottom = window.scrollY + window.innerHeight >= root.scrollHeight - 2;
-    const atTop = window.scrollY <= 0;
+    if (detail.hidden || e.ctrlKey) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); return; }  // 좌우 제스처(뒤로가기) 방지
     const dir = e.deltaY > 0 ? 1 : -1;
-    if (dir > 0 ? !atBottom : !atTop) { clearTimeout(vIdle); vLocked = true; vIdle = setTimeout(() => (vLocked = false), 220); return; }
+    if (dir > 0 ? !atBottom() : !atTop()) { clearTimeout(vIdle); vLocked = true; vIdle = setTimeout(() => (vLocked = false), 220); return; }
     e.preventDefault();                       // 끝에서는 페이지가 당겨지지 않고 글만 교체
     clearTimeout(vIdle);
     vIdle = setTimeout(() => (vLocked = false), 220);
@@ -399,8 +401,8 @@
   window.addEventListener("keydown", (e) => {
     if (detail.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape") Transition.go("#");
-    if (e.key === "ArrowLeft") slide(-1);
-    if (e.key === "ArrowRight") slide(1);
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") slide(-1);
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") slide(1);
   });
 
   buildGallery();

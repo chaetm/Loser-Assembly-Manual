@@ -37,8 +37,8 @@ a { color: inherit; }
 
 /* ---------- 상세 ---------- */
 
-/* 좌우 밀기는 이야기 넘기기에 사용, 위아래 스크롤은 그대로 */
-.detail { padding: 8px var(--pad) 32px; touch-action: pan-y pinch-zoom; min-height: calc(100svh - 80px); }
+/* 위아래 스크롤/밀기로 이야기 넘기기 */
+.detail { padding: 8px var(--pad) 32px; min-height: calc(100svh - 80px); }
 .detail__shape { cursor: var(--cur-pointer); user-select: none; }
 html { overscroll-behavior: none; }   /* 끝에서 더 당겨도 페이지가 늘어나지 않음 */
 
@@ -85,7 +85,7 @@ html { overscroll-behavior: none; }   /* 끝에서 더 당겨도 페이지가 �
   margin-left: calc(var(--pad) * -1);
   padding-left: var(--pad);
 }
-.slot--title { grid-area: title; }
+.slot--title { grid-area: title; clip-path: inset(0 0 40px 0); }   /* 제목 아래 여백(40px)은 마스크에서 제외 → 글자 바로 밑에서 나타남 */
 .slot--text  { grid-area: text; }
 .slot > .is-leaving {
   position: absolute;
