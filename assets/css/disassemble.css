@@ -33,41 +33,15 @@ body { overflow-x: clip; }
   word-break: keep-all;
 }
 
-/* 조립 설명서의 진행 바와 같은 형태: 선택한 기준 아래로 색 블록이 이동 */
-.modes { --n: 4; --i: 0; }
-.modes__track {
-  position: relative;
-  height: 6px;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--c-ink) 12%, transparent);
+/* 기준 선택: 조립 설명서의 진행 바와 같은 블록 탭 (공통 .blocktab, 스타일은 style.css)
+   고른 기준은 색으로 채워지고 위로 솟음 */
+.modes { --n: 4; }
+.modes__list {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  align-items: end;
+  height: 56px;
 }
-.modes__track i {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: calc(100% / var(--n));
-  height: 100%;
-  background: var(--c-ink);
-  transform: translateX(calc(var(--i) * 100%));
-  transition: transform .6s var(--ease-assemble), background-color .6s ease;
-}
-.modes__list { display: grid; grid-template-columns: repeat(var(--n), 1fr); }
-.modes button {
-  width: 100%;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 700;
-  text-align: left;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 6px 0 0;
-  opacity: .3;
-  transition: opacity .2s ease;
-}
-.modes button:hover,
-.modes button[aria-selected="true"] { opacity: 1; }
-.modes button:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 
 /* ---------- 분석 화면 ---------- */
 
@@ -264,7 +238,7 @@ body { overflow-x: clip; }
     padding: 0 20px 48px;
   }
   .dis__lead { margin-bottom: 24px; }
-  .modes button { font-size: 15px; }
+  .modes__list { height: 40px; }
   /* 휴대폰: 면적 기준의 이야기 10개가 안쪽 스크롤 없이 한 번에 보이는 높이 (안쪽 세로 스크롤은 찾기 어려움) */
   .dis__stage { position: relative; top: 0; height: max(62svh, 660px); min-height: 360px; margin-top: 16px; }
 }
@@ -317,5 +291,5 @@ body { overflow-x: clip; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .modes__track i, .fig i, .guides, .reading__page, .tip { transition: none !important; }
+  .fig i, .guides, .reading__page, .tip { transition: none !important; }
 }

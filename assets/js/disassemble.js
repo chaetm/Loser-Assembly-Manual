@@ -30,7 +30,7 @@
 
   const $ = (id) => document.getElementById(id);
   const board = $("board"), layer = $("pieces"), guides = $("guides"), tip = $("tip");
-  const modesEl = $("modes"), tabList = modesEl.querySelector("[role=tablist]"), track = modesEl.querySelector(".modes__track i");
+  const modesEl = $("modes"), tabList = modesEl.querySelector("[role=tablist]");
   const reading = $("reading");
 
   /* ---------- 한국어 조사 ---------- */
@@ -386,10 +386,14 @@
   }
 
   // 기준 탭
-  let barColor = "";
+  // 기준마다 정해진 색
+  const TAB_CATS = [CATS.emotion, CATS.action, CATS.reaction, CATS.result];
   const tabs = MODES.map((m, i) => {
     const b = document.createElement("button");
     b.type = "button";
+    b.className = "blocktab";
+    b.style.setProperty("--c", TAB_CATS[i % TAB_CATS.length].bg);
+    b.style.setProperty("--fg", TAB_CATS[i % TAB_CATS.length].fg);
     b.setAttribute("role", "tab");
     b.textContent = m.tab;
     b.addEventListener("click", () => go(m.id));
@@ -462,13 +466,10 @@
 
     // 탭
     const index = MODES.indexOf(m);
-    tabs.forEach((b, i) => b.setAttribute("aria-selected", i === index));
-    modesEl.style.setProperty("--i", index);
-    if (changed) {
-      const options = ORDER.map((c) => CATS[c].bg).filter((c) => c !== barColor);
-      barColor = options[Math.floor(Math.random() * options.length)];
-      track.style.backgroundColor = barColor;
-    }
+    tabs.forEach((b, i) => {
+      b.setAttribute("aria-selected", i === index);
+      b.classList.toggle("is-on", i === index);
+    });
 
     // 블록: 크기 → 가로 이동 → 세로 이동 (블록이 많아 시차를 짧게)
     const stagger = Math.min(70, 700 / Math.max(1, pieces.length - 1));

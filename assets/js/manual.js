@@ -29,7 +29,7 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const $ = (id) => document.getElementById(id);
-  const bar = $("bar"), canvas = $("canvas"), record = $("record"), axes = $("axes");
+  const canvas = $("canvas"), record = $("record"), axes = $("axes");
   const steps = [...document.querySelectorAll(".step")];
   const progress = [...$("progress").children];
 
@@ -156,8 +156,9 @@
   const desktop = window.matchMedia("(min-width: 861px)");
 
   let current = 0;
+  // 진행 바 모듈 색 (이웃한 색이 겹치지 않는 순서)
+  const STEP_COLORS = [CATS.emotion, CATS.action, CATS.reaction, CATS.result, CATS.context, CATS.emotion];
   const cue = $("next-cue");
-  let barColor = "";
   let timers = [];
 
   function apply(step, animate) {
@@ -189,13 +190,14 @@
     cue.hidden = step >= steps.length;          // 마지막 단계에서는 안내를 숨김
     drawAxes(view);
 
-    // 진행 바: 단계가 바뀔 때마다 직전과 다른 색을 무작위로
-    bar.style.transform = `scaleX(${step / steps.length})`;
-    if (step !== from) {
-      const options = Object.values(CATS).map((c) => c.bg).filter((c) => c !== barColor);
-      barColor = options[Math.floor(Math.random() * options.length)];
-      bar.style.backgroundColor = barColor;
-    }
+    // 진행 바: 단계마다 정해진 색의 블록 탭. 지나온 단계는 채워지고, 지금 단계는 위로 솟음
+    progress.forEach((li, i) => {
+      const tab = li.firstElementChild, c = STEP_COLORS[i % STEP_COLORS.length];
+      tab.style.setProperty("--c", c.bg);
+      tab.style.setProperty("--fg", c.fg);
+      tab.classList.toggle("is-done", i < step - 1);
+      tab.classList.toggle("is-on", i === step - 1);
+    });
 
     // 해체: 문장 자리에서 출발해야 하므로 먼저 그 위치에 둠
     if (starts) {
