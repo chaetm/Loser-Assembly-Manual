@@ -14,8 +14,8 @@ a { color: inherit; }
 .gallery__grid {
   display: grid;
   --gap: clamp(16px, 3vw, 48px);
-  --max-cols: 6;                   /* 한 줄 최대 개수 */
-  /* 칸 최소 너비를 "6칸으로 나눈 너비" 이상으로 잡아 6개를 넘지 않게 함 */
+  --max-cols: 5;                   /* 한 줄 최대 개수 */
+  /* 칸 최소 너비를 "5칸으로 나눈 너비" 이상으로 잡아 5개를 넘지 않게 함 */
   grid-template-columns: repeat(auto-fill, minmax(max(min(180px, 28vw), calc((100% - (var(--max-cols) - 1) * var(--gap)) / var(--max-cols))), 1fr));
   gap: var(--gap);
   margin: 0;

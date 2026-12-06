@@ -113,13 +113,17 @@
     const below = play.getBoundingClientRect().bottom - area.getBoundingClientRect().bottom;
     // 맨 위에서 열었을 때 남는 화면 높이
     const top = body.getBoundingClientRect().top + window.scrollY + edge;
-    const height = Math.max(240, window.innerHeight - top - below - GAP);
+    const fit = window.innerHeight - top - below - GAP;
+    // 본문 아랫선을 넘지 않도록 (판 + 안내문 높이가 본문 높이 이하)
+    const room = text.getBoundingClientRect().height - below - edge;
+    const height = Math.max(240, Math.min(fit, room));
     area.style.width = "100%";                 // 정사각형 판: 폭 = 높이
     play.style.maxWidth = `${Math.min(height, 600)}px`;   // 안내문도 판과 같은 폭
   }
   window.addEventListener("resize", fitBoard);
   document.fonts.ready.then(fitBoard);
   fitBoard();
+  if (window.ResizeObserver) new ResizeObserver(fitBoard).observe(text);
 
   /* ---------- 2 & 3. 조립판 ---------- */
 
